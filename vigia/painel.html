@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigia de Loja</title>
+<style>
+:root{--bg:#0c0c10;--bg2:#14141b;--card:#16161e;--line:#272730;--txt:#e9e9ee;--mut:#9a9aa6;--amb:#FACC15;--tinta:#1a1206;--bad:#F0918A;--badbg:#2a1214;--ok:#7CE0C6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:400 16px/1.5 Inter,system-ui,sans-serif}
+h1,h2{font-family:Sora,system-ui,sans-serif;margin:0}h1{font-size:1.25rem}h2{font-size:1.05rem;margin-bottom:10px}p{margin:0}
+header,main{max-width:1280px;margin:0 auto;padding:14px 18px}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.selo{background:var(--amb);color:var(--tinta);font:800 .9rem Sora,sans-serif;letter-spacing:.06em;padding:.35em .8em;border-radius:8px}
+.selo.real{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.aviso{color:var(--mut);font-size:.92rem;flex:1 1 320px}
+.grade{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+.cx{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.lado{display:grid;gap:16px}
+canvas{display:block;width:100%;height:auto;border-radius:10px;background:#101017}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+select,button{font:600 .95rem Inter,system-ui,sans-serif;min-height:42px;padding:.4em .9em;border-radius:10px;border:1px solid #4b4b5a;background:var(--bg2);color:var(--txt);cursor:pointer}
+select{flex:1 1 220px;min-width:0}button.p{background:var(--amb);border-color:var(--amb);color:var(--tinta);font-weight:800}
+:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+.nivel{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border:2px solid var(--ok);color:var(--ok);border-radius:12px;padding:12px 16px;font:800 1.5rem Sora,sans-serif}
+.nivel small{font-size:.95rem;font-weight:600}
+.nivel.SUSPEITO{border-color:var(--amb);border-style:dashed;color:var(--amb)}.nivel.ALERTA{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.cad{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cad li{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;border:1px dashed #4b4b5a;border-radius:10px;padding:9px 12px;color:var(--mut)}
+.cad li b{font-family:Sora,sans-serif}.cad li.on{border-style:solid;border-color:var(--amb);color:var(--txt)}
+.cad i{font-style:normal;font-size:.85rem}
+.dica{color:var(--mut);font-size:.88rem;margin-top:8px}
+.fila{margin-top:16px}.al{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;display:grid;gap:8px}
+.al.abre{border-color:var(--amb)}.al .top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.al .selo{font-size:.72rem}
+.al .bt{display:flex;flex-wrap:wrap;gap:8px}.al p{font-size:.95rem}
+@media(max-width:860px){.grade{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Vigia de Loja</h1><span class="selo" id="selo">SIMULAÇÃO</span>
+  <p class="aviso" id="aviso">Loja desenhada, com bonecos. Nenhuma imagem real. Alerta é pedido de conferência, não acusação.</p>
+</header>
+<main>
+  <div class="grade">
+    <section class="cx">
+      <div class="ctl" id="ctl">
+        <select id="caso" aria-label="Escolha o caso"></select>
+        <button class="p" id="rodar" type="button">Rodar</button><button id="pausa" type="button">Pausar</button>
+      </div>
+      <canvas id="tela" role="img" aria-label="Planta da loja com os bonecos e as zonas"></canvas>
+      <p class="dica" id="nota-caso"></p>
+    </section>
+    <div class="lado">
+      <div class="nivel NORMAL" id="nivel" role="status"><span id="nv">NORMAL</span><small id="nn">nota 0 de 100</small></div>
+      <section class="cx"><h2>Sequência de gestos</h2>
+        <ol class="cad" id="cad">
+          <li data-p="pegou"><b>1</b><span>Mão na prateleira</span><i></i></li>
+          <li data-p="escondeu"><b>2</b><span>Mão junto ao corpo</span><i></i></li>
+          <li data-p="saiu"><b>3</b><span>Saiu sem passar no caixa</span><i></i></li>
+        </ol><p class="dica" id="ult">Nada observado ainda.</p></section>
+      <section class="cx"><h2>Nota ao longo do tempo</h2><canvas id="graf" role="img" aria-label="Gráfico da nota de atenção"></canvas></section>
+    </div>
+  </div>
+  <section class="cx fila"><h2>Fila: uma pessoa confere</h2>
+    <p class="dica" id="prazo"></p><div id="fila"></div></section>
+</main>
+<script>
+'use strict';
+var $=function(i){return document.getElementById(i)},L,R=null,t=0,tocando=false,ult=0,mandou=false,hist=[];
+var CORZ={prateleira:'#38bdf8',caixa:'#7CE0C6',saida:'#F0918A',equipe:'#9a9aa6'};
+var TXT={pegou:'Mão na prateleira',escondeu:'Mão junto ao corpo',devolveu:'Mão de volta à prateleira: sequência encerrada',passou_no_caixa:'Passou no caixa: sequência encerrada',equipe:'Entrou pela área da equipe: não é pontuada',saiu:'Saiu sem passar no caixa',alerta:'Alerta aberto para conferência'};
+var PESO={NORMAL:0,SUSPEITO:1,ALERTA:2};
+function api(u,d){return fetch(u,d?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}:{}).then(function(r){if(!r.ok)throw Error('erro '+r.status);return r.json()})}
+function el(n,c,x){var e=document.createElement(n);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function ctx(c,w,h){var d=Math.min(2,devicePixelRatio||1);c.width=w*d;c.height=h*d;var g=c.getContext('2d');g.scale(d,d);return g}
+function pior(q){return q&&q.pessoas.length?q.pessoas.reduce(function(a,b){return PESO[b.nivel]*1000+b.nota>PESO[a.nivel]*1000+a.nota?b:a}):null}
+function planta(q){
+  var g=ctx($('tela'),L.tela[0],L.tela[1]);g.fillStyle='#101017';g.fillRect(0,0,L.tela[0],L.tela[1]);
+  g.font='600 15px Inter,sans-serif';
+  L.zonas.forEach(function(z){g.beginPath();z.pontos.forEach(function(p,i){i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.closePath();g.globalAlpha=.16;g.fillStyle=CORZ[z.tipo];g.fill();g.globalAlpha=1;g.strokeStyle=CORZ[z.tipo];g.lineWidth=2;g.setLineDash(z.tipo==='prateleira'?[]:[8,6]);g.stroke();g.setLineDash([]);g.fillStyle=CORZ[z.tipo];g.fillText(z.nome,z.pontos[0][0]+8,z.pontos[0][1]+20)});
+  if(q)q.pessoas.forEach(function(p){var k=p.pontos,c=p.equipe?'#9a9aa6':p.nivel==='ALERTA'?'#F0918A':p.nivel==='SUSPEITO'?'#FACC15':'#e9e9ee';
+    g.strokeStyle=c;g.fillStyle=c;g.lineWidth=5;g.lineCap='round';
+    [['ombro_e','ombro_d'],['ombro_e','quadril_e'],['ombro_d','quadril_d'],['quadril_e','quadril_d'],['ombro_e','cotovelo_e'],['cotovelo_e','punho_e'],['ombro_d','cotovelo_d'],['cotovelo_d','punho_d'],['quadril_e','tornozelo_e'],['quadril_d','tornozelo_d']].forEach(function(s){if(k[s[0]]&&k[s[1]]){g.beginPath();g.moveTo(k[s[0]][0],k[s[0]][1]);g.lineTo(k[s[1]][0],k[s[1]][1]);g.stroke()}});
+    if(!k.ombro_e||!k.ombro_d)return;var x=(k.ombro_e[0]+k.ombro_d[0])/2,y=(k.ombro_e[1]+k.ombro_d[1])/2-15;g.beginPath();g.arc(x,y,10,0,7);g.fill();
+    g.font='700 14px Inter,sans-serif';g.fillText((p.equipe?'equipe':'pessoa '+p.id+' · '+p.nivel),Math.min(x+16,L.tela[0]-140),y)});
+  if(!L.vivo||(R&&R.simulacao)){g.font='800 20px Sora,sans-serif';g.fillStyle='#FACC15';g.textAlign='right';g.fillText('SIMULAÇÃO',L.tela[0]-14,L.tela[1]-14);g.textAlign='left'}
+}
+function grafico(tot){
+  var w=420,h=130,g=ctx($('graf'),w,h);g.strokeStyle='#4b4b5a';g.fillStyle='#9a9aa6';g.font='12px Inter,sans-serif';
+  L.cortes.forEach(function(c,i){var y=h-8-c*(h-22)/100;g.setLineDash([4,4]);g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();g.fillText(i?'alerta '+c:'suspeito '+c,4,y-3)});g.setLineDash([]);
+  g.strokeStyle='#FACC15';g.lineWidth=3;g.beginPath();hist.forEach(function(p,i){var x=p[0]/tot*w,y=h-8-p[1]*(h-22)/100;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
+}
+function mostra(q,evs,tot){
+  planta(q);var p=pior(q),nv=p?p.nivel:'NORMAL';
+  if(!p&&evs.some(function(e){return e.tipo==='alerta'}))nv='ALERTA';
+  $('nivel').className='nivel '+nv;$('nv').textContent=(nv==='ALERTA'?'⚠ ':'')+nv;$('nn').textContent='nota '+(p?p.nota:0)+' de 100';
+  var alvo=p?p.id:null,v={};evs.forEach(function(e){if(alvo!==null&&e.pessoa!==alvo)return;if(e.tipo==='devolveu'||e.tipo==='passou_no_caixa'||e.tipo==='equipe')v={};else v[e.tipo]=e.t});
+  [].forEach.call($('cad').children,function(li){var a=v[li.dataset.p];li.className=a!=null?'on':'';li.lastChild.textContent=a!=null?a.toFixed(1)+' s':'aguardando'});
+  var e=evs[evs.length-1];$('ult').textContent=e?e.t.toFixed(1)+' s: '+TXT[e.tipo]+' ('+e.zona+')':'Nada observado ainda.';grafico(tot);
+}
+function quadro(now){
+  if(!tocando)return;t+=Math.min(.1,(now-ult)/1000);ult=now;
+  var qs=R.quadros,fim=qs[qs.length-1].t,i=Math.min(qs.length-1,Math.floor(t*10)),q=qs[i];
+  hist=qs.slice(0,i+1).map(function(x){var p=pior(x);return[x.t,p?p.nota:0]});
+  var evs=R.eventos.filter(function(e){return e.t<=q.t});mostra(q,evs,fim);
+  if(!mandou&&evs.some(function(e){return e.tipo==='alerta'})){mandou=true;api('/api/alertas',{caso:R.caso}).then(fila)}
+  if(t>=fim){tocando=false;$('pausa').textContent='Repetir';return}
+  requestAnimationFrame(quadro);
+}
+function toca(){tocando=true;ult=performance.now();$('pausa').textContent='Pausar';requestAnimationFrame(quadro)}
+function roda(){var c=$('caso').value;tocando=false;return api('/api/caso/'+c).then(function(r){R=r;R.caso=c;t=0;mandou=false;
+  $('nota-caso').textContent=L.casos.find(function(x){return x.id===c}).erro_conhecido?'Este alerta está errado, e nós sabemos: a câmera não vê o que está na mão. É por isso que uma pessoa confere.':'';toca()})}
+function fila(){return api('/api/alertas').then(function(a){var f=$('fila');f.textContent='';
+  if(!a.length)f.append(el('p','dica','Nenhum alerta guardado.'));
+  a.forEach(function(x){var d=el('div','al'+(x.estado==='aguardando_conferencia'?' abre':'')),h=el('div','top');
+    if(x.simulacao)h.append(el('span','selo','SIMULAÇÃO'));h.append(el('strong','','Pessoa '+x.pessoa+' · nota '+x.nota),el('span','dica',new Date(x.quando).toLocaleString('pt-BR')));
+    d.append(h,el('p','',x.cadeia.map(function(c){return TXT[c.passo]+' ('+c.t.toFixed(1)+' s)'}).join(' → ')));
+    if(x.estado==='aguardando_conferencia'){var b=el('div','bt');[['nada_de_errado','Nada de errado'],['merece_atencao','Merece atenção']].forEach(function(r){var k=el('button','',r[1]);k.type='button';k.onclick=function(){api('/api/conferir',{id:x.id,resposta:r[0]}).then(fila)};b.append(k)});
+      d.append(el('p','dica',(x.simulacao?'Numa loja de verdade: olhe':'Olhe')+' a gravação deste horário antes de falar com alguém.'),b)}
+    else d.append(el('p','','Conferido: '+(x.estado==='nada_de_errado'?'nada de errado':'merece atenção')));
+    f.append(d)})})}
+function vivo(){api('/api/vivo').then(function(v){R=v;$('selo').textContent=v.simulacao?'SIMULAÇÃO':'CÂMERA · EM TESTE';$('selo').className='selo'+(v.simulacao?'':' real');
+  var n=v.quadro?v.quadro.t:0,p=pior(v.quadro);hist.push([n,p?p.nota:0]);hist=hist.slice(-600);mostra(v.quadro,v.eventos,Math.max(1,n));
+  $('nota-caso').textContent=v.erro?'A vigilância PAROU: '+v.erro:v.fim?'O vídeo acabou.':'';if(!v.fim)setTimeout(vivo,200)}).catch(function(){$('nota-caso').textContent='O painel perdeu o contato com o programa. Recarregue a página.'})}
+api('/api/loja').then(function(l){L=l;$('prazo').textContent='Cada alerta se apaga sozinho depois de '+l.dias+(l.dias===1?' dia':' dias')+'. O registro não guarda imagem nem nome.';
+  if(l.vivo){$('ctl').style.display='none';$('aviso').textContent='Só os pontos do corpo aparecem aqui, nunca a imagem. Alerta é pedido de conferência, não acusação.';vivo();setInterval(fila,3000)}
+  else{l.casos.forEach(function(c){var o=el('option','',c.titulo+(c.erro_conhecido?' (alerta falso)':''));o.value=c.id;$('caso').append(o)});
+    var q=new URLSearchParams(location.search).get('caso');$('caso').value=l.casos.some(function(c){return c.id===q})?q:'pegou_escondeu_saiu';
+    $('rodar').onclick=roda;$('caso').onchange=roda;$('pausa').onclick=function(){if(!R)return;if(tocando){tocando=false;this.textContent='Continuar'}else if(t>=R.quadros[R.quadros.length-1].t)roda();else toca()};roda()}
+  fila()});
+</script>
+</body>
+</html>

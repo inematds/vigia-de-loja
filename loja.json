@@ -1,0 +1,12 @@
+{
+  "tela": [960, 600],
+  "zonas": [
+    {"nome": "Prateleira do fundo", "tipo": "prateleira", "pontos": [[230, 40], [690, 40], [690, 112], [230, 112]]},
+    {"nome": "Prateleira do meio", "tipo": "prateleira", "pontos": [[330, 290], [600, 290], [600, 350], [330, 350]]},
+    {"nome": "Caixa", "tipo": "caixa", "pontos": [[700, 420], [920, 420], [920, 560], [700, 560]]},
+    {"nome": "Saída", "tipo": "saida", "pontos": [[20, 430], [130, 430], [130, 580], [20, 580]]},
+    {"nome": "Área da equipe", "tipo": "equipe", "pontos": [[770, 40], [940, 40], [940, 230], [770, 230]]}
+  ],
+  "regras": {},
+  "guardar_dias": 7
+}
