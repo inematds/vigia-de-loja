@@ -19,18 +19,18 @@ To build it from scratch, see [PLAYBOOK.md](PLAYBOOK.md) (in Portuguese).
 You'll need a computer with [Claude Code](https://code.claude.com/docs/en/setup) or [Codex](https://developers.openai.com/codex/cli). Either may require a paid subscription. Open one of them in a folder of your choice and paste the following:
 
 ```text
-Read the repository at https://github.com/inematds/vigia-de-loja (start with the README). Explain in plain language what Vigia de Loja does today, what is still simulated, and what it gets wrong. Don't install or change anything until I say yes. Once I say yes, download the kit into a folder of my choice, run the tests, show me that they passed, and open the simulated store dashboard in my browser. Walk me through all 8 scenarios and explain why each one produced Normal or Alerta. Don't download an AI model, turn on a camera, or use a paid service unless I ask. Always treat an alert as a request for review and avoid treating it as an accusation.
+Read the repository at https://github.com/inematds/vigia-de-loja (start with the README). Explain in plain language what Vigia de Loja does today, what is still simulated, and what it gets wrong. Don't install or change anything until I say yes. Once I say yes, download the kit into a folder of my choice, run the tests, show me that they passed, and open the simulated store dashboard in my browser. Walk me through all 8 scenarios and explain why each one produced Normal or Alert. Don't download an AI model, turn on a camera, or use a paid service unless I ask. Always treat an alert as a request for review and avoid treating it as an accusation.
 ```
 
 ## Responsible use and privacy
 
-- **An alert calls for human review.** It signals that three gestures happened in sequence. A person reviews the recording before approaching anyone. The program must never block, report, or expose anyone on its own.
+- **An alert is not an accusation.** It signals that three gestures happened in sequence. A person reviews the recording before approaching anyone. The program must never block, report, or expose anyone on its own.
 - **No facial recognition.** The system assigns each person a tracking ID with no link to previous visits.
-- **No profiling based on appearance.** Clothing, skin color, age, and gender play no role in the rules. The system identifies staff by whether they enter the staff zone.
+- **No profiling based on appearance.** Clothing, skin color, age, and gender play no role in the rules. The system identifies staff by whether they enter the staff zone, not by their uniform.
 - **No stored images.** The log stores the time, gestures, score, and reviewer's response as text. The dashboard shows animated figures.
 - **Retention period.** Each alert is deleted after `guardar_dias` (7 days in the kit). Cleanup runs when you open the dashboard, every hour, and whenever a new alert is raised. If the program is off, cleanup waits until the next time you open the dashboard or run `limpar`.
 - **Camera notice.** Post a visible sign at the entrance explaining what the camera is used for.
-- **LGPD.** Images and movements of people are personal data. Before using a camera, confirm the purpose, retention period, who has access, and how to handle requests for information with whoever handles legal matters for the store. [Text of the law](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm).
+- **LGPD (Brazil's data protection law).** Images and movements of people are personal data. Before using a camera, confirm the purpose, retention period, who has access, and how to handle requests for information with whoever handles legal matters for the store. [Text of the law](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm).
 
 ## What it gets wrong
 
@@ -102,7 +102,7 @@ Reaching toward the shelf sets the score to 20. Moving a hand close to the body 
 
 ### Camera (next step)
 
-The adapter requires the `ultralytics` library and a pose model file. **The kit leaves installation and downloads to you.** If the model file is missing, the kit stops and explains why. Before using the adapter, read the Ultralytics license (AGPL-3.0 or commercial), redraw the zones in `loja.json` using your camera image, set `tela` to match the video's aspect ratio, and make sure you get at least 4 frames per second. You can use another detector as long as it provides `.simulacao` and `.quadros()`.
+The adapter requires the `ultralytics` library and a pose model file. **The kit does not install or download any of this.** If the model file is missing, the kit stops and explains why. Before using the adapter, read the Ultralytics license (AGPL-3.0 or commercial), redraw the zones in `loja.json` using your camera image, set `tela` to match the video's aspect ratio, and make sure you get at least 4 frames per second. You can use another detector as long as it provides `.simulacao` and `.quadros()`.
 
 ### Tests
 

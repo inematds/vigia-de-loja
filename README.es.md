@@ -136,7 +136,7 @@ segundo. Puedes usar otro detector si tiene `.simulacao` y `.quadros()`.
 ### Pruebas
 
 Las 31 pruebas cubren los 8 casos con 50 variaciones de temblor cada uno, el caso del personal sin su zona asignada
-(que debe generar una alerta), la caída del puntaje con el tiempo, la cámara bloqueada, el plazo de conservación, el
+(que debe generar una alerta), la caída del puntaje con el tiempo, la cámara congelada, el plazo de conservación, el
 registro sin imágenes, el rechazo de solicitudes de otros sitios por parte del panel y la comprobación de que no se
 carga ningún modelo.
 

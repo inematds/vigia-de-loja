@@ -319,7 +319,7 @@
 <ul class="fatos">
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>El kit es gratis. Para instalarlo sin programar, usa una IA como Claude Code.</span></li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Sin reconocimiento facial: solo observa los gestos, nunca la apariencia.</span></li>
-<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>31 de 31 pruebas superadas el 16 de diciembre de 2026, todas con figuras.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>31 de 31 pruebas superadas el 16 de diciembre de 2026, todas con muñecos.</span></li>
 </ul>
 </div>
 <figure class="f1"><img alt="La dueña de la tienda sostiene una tableta con el plano de la tienda. Una de las figuras, cerca de la puerta, está marcada en rojo" height="507" src="../assets/hero.jpg" width="760"/></figure>
@@ -332,7 +332,7 @@
 <p class="frase"><strong>Quieres saber al instante cuando alguien toma un producto, lo esconde y se va sin pasar por caja.</strong> Este kit gratuito incluye tres cosas:</p>
 <ul class="tres-j">
 <li><b>las reglas</b>: relacionan tres acciones: acercar la mano al estante, llevarla al cuerpo y salir sin pasar por caja;</li>
-<li><b>el panel</b>: el plano de la tienda, la secuencia de gestos, el nivel de alerta y la lista de casos pendientes de revisar;</li>
+<li><b>el panel</b>: el plano de la tienda, la secuencia de gestos, el puntaje de atención y la lista de casos pendientes de revisar;</li>
 <li><b>la tienda simulada</b>: 8 escenas con muñecos para que veas cuándo el programa avisa y cuándo se queda en silencio.</li>
 </ul>
 <p class="mut">Falta conectarlo a una cámara real. El código para conectarla ya está escrito y queda por probarlo con imágenes reales.</p>
@@ -370,7 +370,7 @@
 <article class="passo">
 <header><span class="n">1</span><h3>Marcar las zonas de la tienda</h3></header>
 <div class="quem"><span class="tag">Tú</span><p>Indicas dónde están los estantes, la caja, la salida y la zona del personal. Las zonas de la tienda simulada ya están marcadas. Las de tu tienda se agregan cuando uses la cámara.</p></div>
-<div class="quem"><span class="tag ia">La IA</span><p>En ese paso, anota las zonas en el archivo de la tienda por ti.</p></div>
+<div class="quem"><span class="tag ia">La IA</span><p>Cuando llegue la etapa de la cámara, anota las zonas en el archivo de la tienda por ti.</p></div>
 <p class="porque"><span>Por qué</span> El mismo gesto puede significar algo distinto según el lugar. Acercar la mano al estante es parte de la compra. Dar un paso hacia la salida indica que la persona se va.</p>
 </article>
 <article class="passo">
@@ -390,7 +390,7 @@
 </article>
 <article class="passo">
 <header><span class="n">5</span><h3>Revisar y responder</h3></header>
-<div class="quem"><span class="tag">Tú</span><p>Busca ese momento en la grabación de tu sistema de cámaras, porque el kit no graba video. Luego marca "Nada de errado" o "Merece atenção".</p></div>
+<div class="quem"><span class="tag">Tú</span><p>Busca ese momento en la grabación de tu sistema de cámaras, porque el kit no graba video. Luego marca "Nada de errado" (todo en orden) o "Merece atenção" (requiere atención).</p></div>
 <div class="quem"><span class="tag prog">El programa</span><p>Si el panel está abierto, borra el registro automáticamente cuando vence el plazo. El kit viene configurado con un plazo de 7 días.</p></div>
 <p class="porque"><span>Por qué</span> El programa puede equivocarse. Una persona siempre decide si habla con alguien.</p>
 </article>
@@ -508,7 +508,7 @@
 </div>
 <div class="questao">
 <h3 class="q-tit"><span>3</span>¿Ya puedo conectarlo a la cámara de mi tienda?</h3>
-<p class="sub">Todavía no. Por ahora, la simulación te ayuda a entender la idea y a ver cuándo el programa acierta y cuándo se equivoca. Usa el plano de una tienda de ejemplo.</p>
+<p class="sub">Todavía no. Por ahora, la simulación te ayuda a entender la idea y a ver cuándo el programa acierta y cuándo se equivoca. Usa el plano de una tienda de ejemplo, no el de la tuya.</p>
 <div class="duas">
 <div class="bloco">
 <h3>Lo que falta</h3>
@@ -537,7 +537,7 @@
 <h3>El kit no promete</h3>
 <ul class="lista">
 <li><div><strong>Funcionar hoy con tu cámara.</strong><span>Esa etapa aún no se ha probado.</span></div></li>
-<li><div><strong>Detectar todos los robos.</strong><span>Si alguien tapa la mano o la persona sale del encuadre, se pierde la secuencia.</span></div></li>
+<li><div><strong>Detectar todos los robos.</strong><span>Si la mano queda oculta detrás de alguien o la persona sale del encuadre, se pierde la secuencia.</span></div></li>
 <li><div><strong>Decir quién es culpable.</strong><span>Te indica un momento de la grabación para que lo revises.</span></div></li>
 </ul>
 </div>
@@ -550,11 +550,11 @@
 <ol class="tres">
 <li><p>En tu computadora, abre <a href="https://code.claude.com/docs/en/setup" target="_blank" rel="noopener">Claude Code</a> o <a href="https://developers.openai.com/codex/cli" target="_blank" rel="noopener">Codex</a> en una carpeta tuya. ¿No tienes ninguno de los dos? Sigue el enlace para instalarlo (puede requerir una suscripción de pago) o consulta primero <a href="#jeitos">Los 3 niveles</a> sin instalar nada.</p></li>
 <li><p>Pega la instrucción. La IA lee el kit y te explica qué hace y qué no hace.</p></li>
-<li><p>Di que sí. El panel se abre en el navegador con la tienda simulada. Elige una escena y pulsa «Rodar».</p></li>
+<li><p>Di que sí. El panel se abre en el navegador con la tienda simulada. Elige una escena y pulsa "Rodar" (ejecutar).</p></li>
 </ol>
 <div class="pedido">
 <div class="pedido-barra">
-<p>El texto es para la IA. Solo tienes que copiarlo.</p>
+<p>El texto es para la IA. No necesitas entenderlo, solo copiarlo.</p>
 <button class="btn" id="copiar" type="button">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="copiarTxt">Copiar la instrucción</span></button>
 </div>
@@ -601,7 +601,7 @@
 <h2>¿Cuántas veces te diste cuenta de que faltaban productos solo al hacer el conteo?</h2>
 <p>Vigia de Loja está gratis en inema.club, directo en internet. Empieza con la tienda simulada.</p>
 <div class="cta"><a class="btn" href="#comecar">Copiar la instrucción y empezar</a></div>
-<p class="tresv"><a href="#resumo">Entender</a><span>·</span><a href="https://github.com/inematds/vigia-de-loja/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">Construir desde cero (guía paso a paso)</a><span>·</span><a href="https://github.com/inematds/vigia-de-loja" target="_blank" rel="noopener">El kit en GitHub</a></p>
+<p class="tresv"><a href="#resumo">Entender</a><span>·</span><a href="https://github.com/inematds/vigia-de-loja/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">Construir desde cero (guía paso a paso)</a> (en portugués)<span>·</span><a href="https://github.com/inematds/vigia-de-loja" target="_blank" rel="noopener">El kit en GitHub</a></p>
 </div></section>
 
 </main>
