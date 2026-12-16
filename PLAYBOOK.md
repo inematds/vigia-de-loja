@@ -36,7 +36,7 @@ meu-vigia/
 │   ├── detector.py         adaptador de câmera (não testado com imagem real)
 │   ├── painel.py           servidor local
 │   └── painel.html         a tela
-└── tests/test_vigia.py     30 testes
+└── tests/test_vigia.py     31 testes
 ```
 
 ## 4. Passos
@@ -130,7 +130,7 @@ python3 -m unittest
 python3 -m vigia simular
 ```
 
-Conferência: `Ran 30 tests` e `OK`; depois `8 de 8 casos com o resultado esperado`
+Conferência: `Ran 31 tests` e `OK`; depois `8 de 8 casos com o resultado esperado`
 
 ### Passo 7. Abrir o painel — 🧠 você
 
@@ -163,6 +163,7 @@ Para saber se rodou: `python3 -m vigia limpar` mostra quantos avisos saíram. Pa
 
 ## 7. Próximos passos
 
-- Redesenhar as zonas para a sua loja numa cópia do `loja.json`.
+- Mudar os ajustes em `regras` no `loja.json` e ver o efeito com `python3 -m vigia medir`.
+- Redesenhar as zonas só quando houver câmera: os bonecos andam na planta de exemplo, e a simulação recusa outra.
 - Trocar o detector: qualquer classe com `.simulacao` e `.quadros()` serve.
 - Testar com gravação permitida, medir os alertas falsos e só então decidir se vale ligar a câmera.

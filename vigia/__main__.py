@@ -7,7 +7,7 @@ from .loja import carregar
 from .painel import AoVivo, servidor
 from .registro import Registro
 from .regras import ALERTA, Motor
-from .simulacao import CASOS, ERRO_CONHECIDO, DetectorSimulado
+from .simulacao import CASOS, ERRO_CONHECIDO, DetectorSimulado, planta_serve
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -68,6 +68,9 @@ def main(argv=None):
         loja = carregar(a.loja)
     except (OSError, ValueError) as e:
         sys.exit(f"loja.json com problema: {e}")
+    if a.cmd in ("simular", "medir", "painel") and not planta_serve(loja):
+        sys.exit("Os bonecos da simulação só sabem andar na planta de exemplo. As zonas da sua loja servem para o modo "
+                 "camera. Para simular, use o loja.json original do kit.")
     if a.cmd == "simular":
         return simular(loja, list(CASOS) if a.caso == "todos" else [a.caso])
     if a.cmd == "medir":

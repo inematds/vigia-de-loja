@@ -6,6 +6,7 @@ Ele NÃO conta às regras o que o boneco fez. As regras descobrem sozinhas, com 
 import random
 from math import dist
 
+from .regras import dentro
 from .tipos import Pessoa, Quadro
 
 FPS = 10
@@ -78,6 +79,12 @@ CASOS = {
                            + VAI_EMBORA)]),
 }
 ERRO_CONHECIDO = {"celular_no_bolso"}     # alerta falso que as regras dão mesmo; está aqui para ninguém esquecer
+
+
+def planta_serve(loja):
+    """Os bonecos andam por pontos fixos. Com outras zonas eles erram o lugar, e o resultado não vale nada."""
+    paradas = (("saida", SAIDA), ("caixa", CAIXA), ("equipe", EQUIPE), ("prateleira", (FUNDO[0] + 14, FUNDO[1] - 97)))
+    return all(any(z.tipo == tipo and dentro(p, z.pontos) for z in loja.zonas) for tipo, p in paradas)
 
 
 class DetectorSimulado:

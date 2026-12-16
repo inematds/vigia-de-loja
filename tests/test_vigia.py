@@ -150,6 +150,13 @@ class Zonas(unittest.TestCase):
         self.assertTrue(dentro((2, 8), l_))
         self.assertFalse(dentro((8, 8), l_))
 
+    def test_simulacao_recusa_outra_planta_em_vez_de_errar_calada(self):
+        base = json.loads((RAIZ / "loja.json").read_text(encoding="utf-8"))
+        for z in base["zonas"]:
+            z["pontos"] = [[960 - x, y] for x, y in z["pontos"]]
+        self.assertTrue(sim.planta_serve(LOJA))
+        self.assertFalse(sim.planta_serve(montar(base)))
+
     def test_loja_errada_explica(self):
         base = json.loads((RAIZ / "loja.json").read_text(encoding="utf-8"))
         for muda, texto in (({"zonas": base["zonas"][:2]}, "faltam zonas"), ({"guardar_dias": 0}, "guardar_dias"),

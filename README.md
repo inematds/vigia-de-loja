@@ -19,10 +19,11 @@ Construir do zero: [PLAYBOOK.md](PLAYBOOK.md)
 
 ## Para começar sem programar
 
-Abra o Claude Code ou o Codex numa pasta sua e cole:
+Você precisa de um computador com o [Claude Code](https://code.claude.com/docs/en/setup) ou o
+[Codex](https://developers.openai.com/codex/cli), que podem exigir assinatura paga. Abra um dos dois numa pasta sua e cole:
 
 ```text
-Leia o repositório https://github.com/inematds/vigia-de-loja (comece pelo README). Me explique em linguagem simples o que o Vigia de Loja faz hoje, o que ainda é simulação e o que ele erra. Não instale nem mude nada antes do meu sim. Com o meu sim: baixe o kit numa pasta minha, rode os testes, me mostre que passaram e abra o painel da loja simulada no meu navegador. Depois me pergunte como é a minha loja (onde ficam as prateleiras, o caixa, a saída e a área da equipe), faça uma cópia do arquivo da loja e desenhe nela as minhas zonas. Não baixe modelo de IA, não ligue câmera e não use serviço pago sem eu pedir. Lembre sempre: alerta é pedido de conferência, não acusação.
+Leia o repositório https://github.com/inematds/vigia-de-loja (comece pelo README). Me explique em linguagem simples o que o Vigia de Loja faz hoje, o que ainda é simulação e o que ele erra. Não instale nem mude nada antes do meu sim. Com o meu sim: baixe o kit numa pasta minha, rode os testes, me mostre que passaram e abra o painel da loja simulada no meu navegador. Rode comigo as 8 cenas e explique por que cada uma deu Normal ou Alerta. Não baixe modelo de IA, não ligue câmera e não use serviço pago sem eu pedir. Lembre sempre: alerta é pedido de conferência, não acusação.
 ```
 
 ## Uso responsável e privacidade
@@ -73,7 +74,7 @@ Medido em 16/12/2026 com `python3 -m vigia medir`: 8 casos, 200 vezes cada. "Esp
 ```bash
 git clone https://github.com/inematds/vigia-de-loja.git
 cd vigia-de-loja
-python3 -m unittest            # Ran 30 tests ... OK
+python3 -m unittest            # Ran 31 tests ... OK
 python3 -m vigia simular       # 8 de 8 casos com o resultado esperado
 python3 -m vigia painel        # abra http://127.0.0.1:8765
 ```
@@ -88,7 +89,8 @@ python3 -m vigia painel        # abra http://127.0.0.1:8765
 | `python3 -m vigia limpar` | apaga agora o que passou do prazo |
 | `python3 -m vigia camera --fonte X --modelo Y` | câmera ou vídeo; **não testado com imagem real** |
 
-`--loja arquivo.json` e `--dados arquivo.jsonl` vêm antes do comando: `python3 -m vigia --loja minha.json painel`.
+A simulação só roda na planta de exemplo, porque os bonecos andam por caminhos fixos; com outras zonas, os comandos
+param e explicam. Os ajustes em `regras` podem mudar à vontade. `--loja arquivo.json` e `--dados arquivo.jsonl` vêm antes do comando: `python3 -m vigia --loja ajustes.json painel`.
 
 ### Como funciona por dentro
 
@@ -122,13 +124,13 @@ vídeo e garanta pelo menos 4 quadros por segundo. Outro detector serve, desde q
 
 ### Testes
 
-Os 30 testes cobrem os 8 casos com 50 tremores diferentes cada, a equipe sem a zona da equipe (tem de virar alerta), a
+Os 31 testes cobrem os 8 casos com 50 tremores diferentes cada, a equipe sem a zona da equipe (tem de virar alerta), a
 nota velha, a câmera travada, o prazo de guarda, o registro sem imagem, o painel recusando outros sites e a garantia de
 que nenhum modelo é carregado.
 
 ## O processo, do início ao fim
 
-1. 🧠 **Marcar as zonas** da loja no `loja.json` (a simulação já vem pronta).
+1. 🧠 **Zonas no `loja.json`:** a planta de exemplo já vem pronta. As zonas da sua loja só entram no modo câmera.
 2. ⚙️ **Testar as regras:** `python3 -m unittest` e `python3 -m vigia simular`.
 3. ⚙️ **Abrir o painel:** `python3 -m vigia painel`. O detector entrega os pontos, as regras dão a nota e o alerta entra na fila.
 4. 🧠 **Conferir:** olhar a gravação do horário e marcar "Nada de errado" ou "Merece atenção".
