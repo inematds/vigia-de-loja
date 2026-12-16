@@ -102,7 +102,7 @@ cp ../referencia/vigia/simulacao.py vigia/
 Pedido para a IA:
 
 ```text
-Crie vigia/simulacao.py: bonecos andando numa planta, 10 quadros por segundo, com tremor e pontos faltando. Ela entrega só id, caixa e pontos do corpo, nunca o nome do gesto. Casos: olhou e saiu; pegou e pagou; pegou e devolveu; pegou, escondeu e saiu; equipe repondo; guardou e pagou; guardou e devolveu; mexeu na prateleira e guardou o celular (alerta falso conhecido).
+Crie vigia/simulacao.py: bonecos andando numa planta, 10 quadros por segundo, com tremor e pontos faltando. Ela entrega só id, caixa e pontos do corpo, nunca o nome do gesto. Casos: olhou e saiu; pegou e pagou; pegou e devolveu; pegou, escondeu e saiu; equipe repondo; guardou e pagou; guardou e devolveu; mexeu na prateleira e guardou o celular (alerta falso conhecido). Crie também planta_serve(loja), que roda os casos sem tremor e devolve False quando as zonas não são as da planta dos bonecos.
 ```
 
 Conferência: `python3 -c "from vigia.simulacao import CASOS; print(len(CASOS))"` → `8`

@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigia de Loja alerts you when someone takes an item, hides it, and leaves without paying</title>
+<meta name="description" content="You’re helping customers and can’t see the whole store. Vigia de Loja spots a pattern in someone’s actions and sends you an alert to review. The first version runs in a simulated store without a real camera.">
+<meta property="og:title" content="Vigia de Loja watches for suspicious actions while you help customers">
+<meta property="og:description" content="If someone takes an item, hides it, and leaves without paying, you get an alert. Version 1 runs in a simulated store. Free at inema.club.">
+<meta property="og:image" content="https://inematds.github.io/vigia-de-loja/guia/assets/banner-en.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/vigia-de-loja/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/vigia-de-loja/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/vigia-de-loja/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206; --amb-t:#FACC15; --amb:#FACC15;
+    --link:#FACC15; --foco:#FACC15; --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1; --azul:#3B9EFF;
+    --bad:#F0918A; --badbg:#2a1214; --ok:#7CE0C6;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --amb:#a16207; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309; --azul:#0b63c4;
+    --bad:#A83426; --badbg:#fdecea; --ok:#0E6B55;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .logo{color:var(--amb-t)}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut)} .menu a:hover{color:var(--txt)}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:start;padding-top:40px;padding-bottom:56px}
+  .h-top{grid-area:top}.h-bot{grid-area:bot;align-self:start}
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .nm{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(.95rem,1.7vw,1.15rem)/1.25 Sora,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{display:block;font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.05rem,1.45vw,1.18rem);line-height:1.55;margin-top:18px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:40em}
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .mut{color:var(--mut);font-size:.97rem}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .largo img{display:block;width:100%;height:auto}
+  .largo.topo-sec{margin:0}
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+
+  /* o que é: as duas letras */
+  .gemeas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;max-width:640px}
+  .gemea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .gemea.f{border-color:var(--bad);background:var(--badbg)}
+  .gemea .letra{font:700 4.2rem/1.1 "JetBrains Mono",monospace}
+  .gemea .cod{font:700 1rem "JetBrains Mono",monospace;margin-top:6px}
+  .gemea .rot{font:600 .78rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+  .gemea.f .rot{color:var(--bad)}
+  .exemplo{display:inline-block;font:700 .72rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--fill);color:var(--tinta);border-radius:999px;padding:.25em .7em;margin-left:.4em;vertical-align:middle}
+
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .quem-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+
+  /* passos */
+  .passos{margin-top:34px;display:grid;gap:16px;max-width:860px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.prog{background:var(--fill);border-color:var(--fill);color:var(--tinta)}
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+
+  /* as 3 respostas: faixa com animação à esquerda */
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .analogia{margin-top:4px}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash)}
+  .scan{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 16px}
+  .scan .ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font:600 .78rem Sora,sans-serif;color:var(--mut)}
+  .scan .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora,sans-serif;cursor:pointer}
+  .scan .lbl{font:600 .72rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+  .letras{display:flex;flex-wrap:wrap;gap:3px}
+  .lt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:26px}
+  .lt .c{display:block;width:100%;text-align:center;font:700 1.35rem/1.6 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:6px;background:var(--card);transition:background .25s,border-color .25s,color .25s}
+  .lt .r{font:600 .62rem/1.2 Sora,sans-serif;color:var(--bad);margin-top:4px;min-height:1.6em;text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}
+  .lt.cur .c{border-color:var(--amb)}
+  .lt.ok .c{color:var(--txt)}
+  .lt.imp .c{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .lt.imp .r{opacity:1}
+  .lt.esp .c{border-color:var(--amb);border-style:dashed}
+  .lt.esp .r{opacity:1;color:var(--mut)}
+  .verdade{font:700 1.05rem "JetBrains Mono",monospace;min-height:1.6em;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
+  .veredito{margin-top:12px;border-radius:10px;padding:10px 12px;font:700 .95rem Sora,sans-serif;opacity:0;transition:opacity .3s;border:1px solid var(--line)}
+  .veredito.s{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .veredito.a{border-color:var(--amb);border-style:dashed}
+  .veredito.k{border-color:var(--ok);color:var(--ok)}
+  .scan.fim .verdade,.scan.fim .veredito{opacity:1}
+  .tabela-wrap{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;white-space:nowrap}
+
+  /* questões */
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .msgs{display:grid;gap:10px;margin-top:6px}
+  .msg{background:#1f2c33;color:#e9edef;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:.97rem;max-width:30em}
+  .msg u{color:#53bdeb;text-decoration:underline}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+
+  /* vídeos */
+  .video16{margin-top:26px;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:860px}
+  .video16 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;margin-top:26px}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+
+  /* medido */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.1rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center;margin-top:22px}
+  .tresv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:20px;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1";gap:28px;padding-top:34px;padding-bottom:48px}
+    .publicos{grid-template-columns:1fr}
+    .jeito-l{grid-template-columns:1fr}
+    .duas{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}
+    .cta .btn{flex:1 1 auto}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .numeros{grid-template-columns:1fr}
+    .pedido-barra .btn{width:100%}
+    .gemea .letra{font-size:3.2rem}
+    .lt{min-width:22px}
+    .lt .c{font-size:1.1rem}
+  }
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+
+  /* cenas (novo-guia.py): base comum; o desenho de cada cena vem do <style> do corpo */
+  .scan [data-at]{opacity:.16;transition:opacity .3s,transform .3s,background .3s,border-color .3s}
+  .scan [data-at].on{opacity:1}
+  .scan .ctl>span{min-width:0}.scan .ctl button{flex:none;min-height:32px}
+  .q-img{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .q-img img{display:block;width:100%;height:100%;object-fit:cover}
+  .cta .btn{text-align:center}.tresv span{color:var(--mut)}.fonte{font-size:.93rem}
+
+.cena{display:block;width:100%;height:auto;font:600 13px Inter,sans-serif}
+.cena text{fill:var(--txt)}.cena .z{fill:var(--card);stroke:var(--dash);stroke-width:2}.cena .zp{stroke:var(--sky)}.cena .zc{stroke:var(--ok)}.cena .zs{stroke:var(--bad)}
+.cena .rota{stroke:var(--mut);stroke-width:3;stroke-dasharray:6 6;fill:none}.cena .pe{fill:var(--txt)}.cena .pe.ok{fill:var(--ok)}
+.cena path.br1,.cena .cp,.cena .br2{stroke:var(--txt);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;fill:none}.cena .cb{fill:var(--txt)}.cena .mao{fill:var(--fill);stroke:var(--tinta);stroke-width:2}
+.cena:has(.br2.on) .br1.on{opacity:.16}.cena .b2:not(.on){opacity:0}
+.cena .tri{fill:var(--card);stroke:var(--dash)}.cena .brr{fill:var(--fill)}
+.fl ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}.fl li{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;font-size:.95rem}.fl li b{font-family:"JetBrains Mono",monospace;margin-right:8px}
+.fl .bts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.fl .bts span{border:1px solid var(--dash);border-radius:10px;padding:8px 12px;font:600 .9rem Sora,sans-serif}
+</style>
+</head>
+<body>
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="logo" href="#top">👁️ Vigia de Loja</a>
+    <span class="sep" aria-hidden="true">|</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Sections"><a href="#jeitos">3 levels</a><a href="#importantes">Questions</a><a href="#comecar">In practice</a><a href="#prova">Measured</a></nav>
+  <span class="lang" aria-label="Language"><a href="../">PT</a><a class="on" aria-current="true" href="./">EN</a><a href="../es/">ES</a></span>
+</div></div>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="h-top">
+<h1>
+<span class="marcao"><span class="nm">Vigia de Loja</span> <span class="esp">They took it, hid it, and left without paying</span></span><span class="vh">: </span>
+<span class="manchete"><span class="l">You can’t see every aisle.</span> <span class="l">Vigia spots the gestures.</span> <span class="l"><em>You check the alert.</em></span></span>
+</h1>
+<p class="lead">While you’re helping customers, someone could take an item, hide it, and leave without paying. You only find out when you count your inventory. Vigia de Loja tracks movements, connects them, and sends you an alert to check. This first version runs in a simulated store. A real camera is the next step.</p>
+</div>
+<figure class="f2"><img alt="Vigia de Loja banner: a security camera above a model store with marked zones. Version 1: demo in a simulated store" height="788" src="../assets/banner-en.jpg" width="1400"/></figure>
+<div class="h-bot">
+<div class="cta">
+<a class="btn" href="#comecar">Copy the prompt and get started</a>
+<a class="btn ghost" href="#jeitos">See the 3 levels</a>
+</div>
+<ul class="fatos">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>The kit is free. You can use an AI tool like Claude Code to install it without writing code.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>No facial recognition. It looks at gestures, never at appearance.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>31 out of 31 tests passed on December 16, 2026. All used figures in the simulated store.</span></li>
+</ul>
+</div>
+<figure class="f1"><img alt="A store owner holds a tablet showing the store layout. A figure near the door is marked in red" height="507" src="../assets/hero.jpg" width="760"/></figure>
+</div></header>
+
+<main>
+
+<section id="resumo"><div class="wrap"><div class="col">
+<p class="kicker">In one sentence</p>
+<p class="frase"><strong>You want to know right away when someone takes an item, hides it, and leaves without going through checkout.</strong> This free kit gives you three things:</p>
+<ul class="tres-j">
+<li><b>the rules</b>: they connect a hand reaching toward the shelf, a hand moving close to the body, and someone leaving without going through checkout;</li>
+<li><b>the dashboard</b>: the store layout, the sequence of gestures, the alert score, and the list of events to review;</li>
+<li><b>the simulated store</b>: 8 scenes with animated figures so you can see when Vigia sends an alert and when it stays quiet.</li>
+</ul>
+<p class="mut">Next step: connect a real camera. The code for that connection is written and still needs to be tested with real footage.</p>
+<h2 style="margin-top:44px">How a program detects a gesture</h2>
+<p class="sub">The program that processes the camera feed marks points on the body: shoulders, wrists, hips, and ankles. Vigia uses only those points. When a wrist enters the shelf area and then stays in front of the torso, Vigia registers two gestures in a row. It can’t identify the person or tell what the item is.</p>
+<p class="analogia"><b>Like in everyday life:</b> a test proctor can’t read a student’s mind. The proctor notices what happens in order: the student looks to the side, reaches into a pocket, and writes. Then the proctor walks over to the desk to check.</p>
+</div></div></section>
+
+<section id="quem"><div class="wrap">
+<p class="kicker">Who it is for</p>
+<h2>It’s for you if…</h2>
+<div class="publicos">
+<article class="pub"><img alt="Shop owner behind the counter" class="quem-img" height="507" loading="lazy" src="../assets/quem-sozinho.jpg" width="760"/>
+<h3>You serve customers and watch the store on your own</h3>
+<p>When you’re helping a customer at the counter, no one is watching the back aisle. You want an alert only when the full sequence happens.</p>
+<p class="usa">Uses all 3 levels</p></article>
+<article class="pub"><img alt="Small grocery store owner with a security camera monitor behind him" class="quem-img" height="507" loading="lazy" src="../assets/quem-cameras.jpg" width="760"/>
+<h3>You have cameras, but no one watches them</h3>
+<p>By the time you notice merchandise is missing, there are hours of footage to go through. You want to know exactly where to look.</p>
+<p class="usa">Uses the review queue</p></article>
+<article class="pub"><img alt="Manager in the aisle of a clothing store" class="quem-img" height="507" loading="lazy" src="../assets/quem-equipe.jpg" width="760"/>
+<h3>You worry about accusing someone by mistake</h3>
+<p>Approaching an innocent customer can cost you. You want to see what triggered the alert, step by step, before speaking to anyone.</p>
+<p class="usa">Uses the sequence of gestures</p></article>
+</div>
+</div></section>
+
+<section id="passos"><div class="wrap">
+<figure class="largo topo-sec"><img alt="Vigia de Loja: store zones, sequence of movements, attention score, local dashboard, your review, and a record that deletes itself" height="788" loading="lazy" src="../assets/banner-grade-en.jpg" width="1400"/></figure>
+<hr class="risco"/>
+<p class="kicker">How it works</p>
+<h2>From shelf to alert in 5 steps</h2>
+<p class="sub">For now, virtual shoppers move through a sample store layout. The same steps will apply when you use a camera.</p>
+<div class="passos">
+<article class="passo">
+<header><span class="n">1</span><h3>Mark the store zones</h3></header>
+<div class="quem"><span class="tag">You</span><p>Say where the shelves, checkout, exit, and staff area are. The simulated store already has zones set up. You’ll add your own store zones when you set up the camera.</p></div>
+<div class="quem"><span class="tag ia">The AI</span><p>Adds the zones to your store’s file for you.</p></div>
+<p class="porque"><span>Why</span> The same movement can mean different things depending on where it happens. Reaching for a shelf is part of shopping. Heading out the door means you’re leaving.</p>
+</article>
+<article class="passo">
+<header><span class="n">2</span><h3>Track points on the body</h3></header>
+<div class="quem"><span class="tag prog">The program</span><p>Gets continuous updates on where each person’s shoulders, wrists, hips, and ankles are. Each person is a number, never a name.</p></div>
+<p class="porque"><span>Why</span> These points show how someone moves without saving an image of their face.</p>
+</article>
+<article class="passo">
+<header><span class="n">3</span><h3>Connect the movements</h3></header>
+<div class="quem"><span class="tag prog">The program</span><p>Raises the attention score as the sequence progresses. When the person goes through checkout or puts the item back, the score resets to zero. The score also drops on its own over time.</p></div>
+<p class="porque"><span>Why</span> One movement alone tells you very little. Putting a hand in a pocket without first going to the shelf adds no points.</p>
+</article>
+<article class="passo">
+<header><span class="n">4</span><h3>Create an alert</h3></header>
+<div class="quem"><span class="tag prog">The program</span><p>If the full sequence happens, it adds an alert to the dashboard queue with the time of each movement.</p></div>
+<p class="porque"><span>Why</span> When you use a camera, you can jump straight to the right spot in the recording.</p>
+</article>
+<article class="passo">
+<header><span class="n">5</span><h3>Review and respond</h3></header>
+<div class="quem"><span class="tag">You</span><p>Check that time in your camera system’s recording. The kit doesn’t record video. Then select "Nada de errado" or "Merece atenção".</p></div>
+<div class="quem"><span class="tag prog">The program</span><p>While the dashboard is open, it automatically deletes expired records. The kit keeps records for 7 days by default.</p></div>
+<p class="porque"><span>Why</span> The program can make mistakes. A person always decides whether to talk to someone.</p>
+</article>
+</div>
+</div></section>
+
+<section id="jeitos"><div class="wrap">
+<p class="kicker">The 3 levels</p>
+<h2>Normal, Suspicious, or Alert: what each level means</h2>
+<p class="sub">The three simulations below use the kit’s settings. “Suspicious” describes a sequence of movements. It never labels the person.</p>
+<div class="jeitos-l">
+<article class="jeito-l">
+<div class="scan" data-cena="5"><div class="ctl"><span>Simulation: picked up an item and paid</span><button data-btn="" type="button">Pause</button></div>
+<svg class="cena" viewBox="0 0 360 214" role="img" aria-label="A figure enters the store, goes to the shelf, stops at checkout, and leaves">
+<rect class="z zp" x="100" y="14" width="170" height="34" rx="6"/><text x="110" y="36">Shelf</text>
+<rect class="z zc" x="236" y="140" width="106" height="62" rx="6"/><text x="246" y="192">Checkout</text>
+<rect class="z zs" x="14" y="140" width="84" height="62" rx="6"/><text x="22" y="192">Exit</text>
+<path data-at="1" class="rota" d="M50 156 L170 72"/><circle data-at="1" class="pe" cx="170" cy="70" r="8"/>
+<path data-at="2" class="rota" d="M182 74 L286 152"/><circle data-at="3" class="pe ok" cx="290" cy="158" r="8"/>
+<path data-at="4" class="rota" d="M276 162 L70 162"/><circle data-at="4" class="pe" cx="58" cy="162" r="8"/></svg>
+<p class="veredito k" data-at="3">NORMAL · stopped at checkout, score 0</p></div>
+<div class="jl-txt">
+<p class="num">Level 1</p>
+<h3>Normal</h3>
+<p class="bom">The person looked at an item, picked it up, put it back, or paid for it. The dashboard stays quiet.</p>
+<p>Going to the shelf gives a score of 20. That alone never triggers an alert. The score resets to zero if the person stops at checkout or reaches back to the shelf. The program skips scoring anyone who enters through the staff area, so restocking never triggers an alert.</p>
+<p class="analogia">No action needed. Keep helping customers.</p>
+<ul class="chips"><li>score below 50</li><li>paying resets the score to zero</li><li>staff are excluded</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan" data-cena="5"><div class="ctl"><span>Simulation: the hand moves</span><button data-btn="" type="button">Pause</button></div>
+<svg class="cena" viewBox="0 0 360 224" role="img" aria-label="Close-up of a figure reaching to the shelf and then holding their hand close to their body. The score rises from 20 to 65">
+<rect class="z zp" x="190" y="22" width="150" height="44" rx="6"/><text x="246" y="48">Shelf</text>
+<circle class="cb" cx="120" cy="52" r="17"/><path class="cp" d="M98 82 H142 M104 82 L108 148 M136 82 L132 148 M108 148 H132 M108 148 L102 212 M132 148 L138 212 M98 82 L88 122 L92 158"/>
+<path data-at="1" class="br1" d="M142 82 L178 78 L204 54"/><circle data-at="1" class="mao br1" cx="206" cy="52" r="8"/>
+<path data-at="3" class="br2" d="M142 82 L162 116 L124 122"/><circle data-at="3" class="mao" cx="122" cy="122" r="8"/>
+<text x="196" y="112">Attention score</text><rect class="tri" x="196" y="122" width="140" height="16" rx="8"/>
+<rect data-at="2" class="brr" x="196" y="122" width="28" height="16" rx="8"/><rect data-at="4" class="brr b2" x="196" y="122" width="91" height="16" rx="8"/>
+<text data-at="2" x="196" y="162">20: at the shelf</text><text data-at="4" x="196" y="184">65: close to the body</text></svg>
+<p class="veredito a" data-at="4">SUSPICIOUS · score 65 out of 100</p></div>
+<div class="jl-txt">
+<p class="num">Level 2</p>
+<h3>Suspicious</h3>
+<p class="bom">The person reached to the shelf, then held their hand close to their body.</p>
+<p>The score rises to 65 and the figure changes color on the dashboard. Nothing goes into the queue yet. The person may still pay or put the item back, or they may have just adjusted their clothes. The score drops by half every 5 minutes, so older activity counts for less.</p>
+<p class="analogia">Keep helping customers as usual. There’s no reason to approach anyone based on this alone.</p>
+<ul class="chips"><li>score of 50 or higher</li><li>stays out of the queue</li><li>score drops over time</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan" data-cena="6"><div class="ctl"><span>Simulation: an alert goes into the queue</span><button data-btn="" type="button">Pause</button></div>
+<div class="fl"><p class="lbl">Queue for staff review</p>
+<ol><li data-at="1"><b>5.0 s</b> Hand at the shelf</li><li data-at="2"><b>7.5 s</b> Hand close to the body</li><li data-at="3"><b>12.0 s</b> Left without stopping at checkout</li></ol>
+<p class="veredito s" data-at="4">⚠ ALERT · score 99 out of 100</p>
+<div class="bts"><span data-at="5">“Nada de errado”</span><span data-at="5">“Merece atenção”</span></div></div></div>
+<div class="jl-txt">
+<p class="num">Level 3</p>
+<h3>Alert</h3>
+<p class="bom">The person reached to the shelf, held their hand close to their body, and left without stopping at checkout.</p>
+<p>The alert goes into the queue with the time of each movement. The record contains only text. It contains no photos, names, or faces. It waits for your response and deletes itself when it expires.</p>
+<p class="analogia">Check your camera footage from that time. The alert points you to the footage to review. It makes no claim that anyone stole anything.</p>
+<ul class="chips"><li>requires all 3 actions</li><li>score of 70 or higher</li><li>you decide</li></ul>
+</div>
+</article>
+</div>
+<div class="tabela-wrap">
+<table class="tabela">
+<thead><tr><th></th><th>Normal</th><th>Suspicious</th><th>Alert</th></tr></thead>
+<tbody>
+<tr><th>What happened</th><td>looked at an item, picked it up, put it back, or paid for it</td><td>hand at the shelf, then close to the body</td><td>both movements, followed by leaving without stopping at checkout</td></tr>
+<tr><th>Score</th><td>0 to 49</td><td>50 or higher</td><td>70 or higher, with all 3 actions</td></tr>
+<tr><th>Goes into the queue?</th><td>no</td><td>no</td><td>yes</td></tr>
+<tr><th>What you do</th><td>nothing</td><td>help customers as usual</td><td>review the footage</td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+
+<section id="importantes"><div class="wrap">
+<p class="kicker">Important questions</p>
+<h2>Three questions before you trust the program</h2>
+<div class="questao">
+<h3 class="q-tit"><span>1</span>Does an alert prove someone shoplifted?</h3>
+<p class="sub">No. It tells you that three movements happened in order. The program can’t see what’s in the person’s hand.</p>
+<div class="duas">
+<figure class="q-img"><img alt="An employee speaks calmly with a customer near the checkout counter" height="507" loading="lazy" src="../assets/q-acusacao.jpg" width="760"/></figure>
+<div class="bloco">
+<h3>A mistake the program makes</h3>
+<p>A customer handles an item, leaves it where it was, and slips her own phone into her pocket. To the program, the movements look the same. It sends an alert and gets it wrong.</p>
+<p class="medido">The simulated store includes this scene and labels it a “false alert” so it’s easy to remember.</p>
+<p>Holding an item against your chest can also trigger a false alert. So can crossing your arms after touching a shelf.</p>
+</div>
+</div>
+<p class="analogia"><b>Like in everyday life:</b> the door alarm goes off because a security tag was left on a piece of clothing someone paid for. You check the receipt before saying anything.</p>
+</div>
+<div class="questao">
+<h3 class="q-tit"><span>2</span>What about the privacy of people who come into the store?</h3>
+<p class="sub">A camera that analyzes movements processes personal data. In Brazil, the <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm" target="_blank" rel="noopener">General Data Protection Law (LGPD)</a> sets the rules for handling that data.</p>
+<div class="duas">
+<div class="bloco">
+<h3>What the kit already does</h3>
+<ul class="lista sim">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><strong>Doesn’t recognize faces</strong><span>Each person gets a number with no link to past visits.</span></div></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><strong>Doesn’t use appearance</strong><span>The program ignores clothing, skin color, age, and gender.</span></div></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><strong>Clears alerts automatically</strong><span>While the dashboard is open, each alert disappears after the time you set.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<figure class="q-img" style="margin-bottom:16px"><img alt="A camera on a store ceiling and a surveillance notice on the wall" height="507" loading="lazy" src="../assets/q-privacidade.jpg" width="760"/></figure>
+<h3>What you need to do</h3>
+<p>Post a notice at the entrance explaining what the camera is for. Limit who can see the dashboard and check the rules with whoever handles legal matters for the store.</p>
+</div>
+</div>
+</div>
+<div class="questao">
+<h3 class="q-tit"><span>3</span>Can I connect it to my store’s camera yet?</h3>
+<p class="sub">Not yet. For now, the simulation lets you see how the program works and when it gets things right or wrong. It uses a sample floor plan.</p>
+<div class="duas">
+<div class="bloco">
+<h3>What still needs to happen</h3>
+<p>Choose an AI model that can identify points on the body and test the program with real footage. The kit includes the code for connecting a camera. Testing it with real footage is still pending.</p>
+<p>That test will show how accurate the program is in a real store. Until then, no one should use an alert as a reason to approach a customer.</p>
+</div>
+<figure class="q-img"><img alt="A camera on a counter beside a laptop showing a store floor plan" height="507" loading="lazy" src="../assets/q-camera.jpg" width="760"/></figure>
+</div>
+<p class="analogia"><b>Like in everyday life:</b> think of a driving simulator. You learn when to brake without putting anyone at risk. Driving on the road comes later.</p>
+</div>
+</div></section>
+
+<section id="precisa"><div class="wrap">
+<p class="kicker">Before you install</p>
+<h2>What you need and what the kit can't promise</h2>
+<div class="duas">
+<div class="bloco">
+<h3>What you need</h3>
+<ul class="lista sim">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><strong>A computer with Python.</strong><span>The kit is written in Python. If you don't have it, the AI can install it with your permission. The kit was tested only on Linux on December 16, 2026. Windows and Mac haven't been tested yet. You can read this guide on your phone, but you can't run the kit there.</span></div></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><strong><a href="https://code.claude.com/docs/en/setup" target="_blank" rel="noopener">Claude Code</a> or <a href="https://developers.openai.com/codex/cli" target="_blank" rel="noopener">Codex</a> if you want to set it up without coding.</strong><span>These AI tools can edit files and run programs on your computer. The links take you to the official setup instructions. A paid subscription may be required. Check the price on the tool's website first.</span></div></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><strong>No camera needed.</strong><span>The kit comes with a simulated store. It's free and uses no paid services.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>What the kit can't promise</h3>
+<ul class="lista">
+<li><div><strong>Working with your camera today.</strong><span>Using the kit with a real camera hasn't been tested yet.</span></div></li>
+<li><div><strong>Catching every theft.</strong><span>If someone's hand is hidden behind another person or they step out of frame, the kit loses track of what happened.</span></div></li>
+<li><div><strong>Telling you who's guilty.</strong><span>It gives you a timestamp to check.</span></div></li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section id="comecar"><div class="wrap"><div class="col">
+<p class="kicker">In practice</p>
+<h2>To get started, paste this prompt into your AI</h2>
+<ol class="tres">
+<li><p>On your computer, open <a href="https://code.claude.com/docs/en/setup" target="_blank" rel="noopener">Claude Code</a> or <a href="https://developers.openai.com/codex/cli" target="_blank" rel="noopener">Codex</a> in one of your folders. Don’t have either one? Follow the link to install it. You may need a paid subscription. You can also explore <a href="#jeitos">The 3 levels</a> without installing anything.</p></li>
+<li><p>Paste the prompt. The AI reads the kit and explains what it can and can’t do.</p></li>
+<li><p>Say yes. The dashboard opens in your browser with the simulated store. Pick a scene and click “Rodar.”</p></li>
+</ol>
+<div class="pedido">
+<div class="pedido-barra">
+<p>This prompt is for the AI. All you need to do is copy it.</p>
+<button class="btn" id="copiar" type="button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="copiarTxt">Copy the prompt</span></button>
+</div>
+<pre id="pedidoTxt">Read the https://github.com/inematds/vigia-de-loja repository. Start with the README. Explain in plain language what Vigia de Loja does today, what it still simulates, and what it gets wrong. Wait for me to say yes before installing or changing anything. Once I say yes, download the kit to one of my folders, run the tests, show me that they passed, and open the simulated store dashboard in my browser. Walk me through all 8 scenes and explain why each one showed Normal or Alert. Ask me first before downloading an AI model, turning on a camera, or using a paid service. Always remember that an alert is a request to check what happened. It’s not an accusation.</pre>
+</div>
+<span aria-live="polite" class="vh" id="aviso" role="status"></span>
+<div class="cartoes3">
+<div class="bloco"><h3>Just want to see how it works without installing anything?</h3><p class="mut">See the three scenes in <a href="#jeitos">The 3 levels</a>. They use the same values as the kit.</p></div>
+<div class="bloco"><h3>Where can I download it?</h3><p class="mut">Your AI downloads and opens the kit for you, so there’s no installer to run. The kit is on GitHub, a site that hosts projects. <a href="https://github.com/inematds/vigia-de-loja" target="_blank" rel="noopener">github.com/inematds/vigia-de-loja</a></p></div>
+<div class="bloco"><h3>Are you technical?</h3><p class="mut">You’ll find the commands in the <a href="https://github.com/inematds/vigia-de-loja/blob/main/README.en.md" target="_blank" rel="noopener">README</a>, the kit’s instruction page. To build it from scratch, follow the <a href="https://github.com/inematds/vigia-de-loja/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">step-by-step guide</a> (in Portuguese).</p></div>
+</div>
+</div></div></section>
+
+<!-- VIDEO: explicavideo vigia-de-loja -->
+
+
+
+<section id="prova"><div class="wrap">
+<p class="kicker">Measured</p>
+<h2>What we measured using only simulated figures</h2>
+<div class="numeros">
+<div class="numero"><b>31 out of 31</b><span>automated tests passed on December 16, 2026. They covered gestures, scoring, how long records are kept, the dashboard, and record privacy.</span></div>
+<div class="numero"><b>1,600 out of 1,600</b><span>simulations gave the expected result when body tracking points were clear. We ran 8 scenes 200 times each.</span></div>
+<div class="numero"><b>1,456 out of 1,600</b><span>gave the expected result when we deliberately made tracking worse, with three times as much jitter and 10% of body tracking points missing. Poor camera quality makes alerts less reliable.</span></div>
+<div class="numero"><b>0</b><span>tests with real footage so far. There’s no real-world accuracy rate to report yet.</span></div>
+</div>
+<p class="sub fonte">Source: The kit’s own tests and measurements from December 16, 2026. “Expected result” includes the cell phone scene, which triggers a known false alert.</p>
+</div></section>
+
+<section id="perguntas"><div class="wrap"><div class="col">
+<p class="kicker">Questions</p>
+<h2>Questions before you start</h2>
+<div class="faq">
+<details><summary>Do I need to know how to code?</summary><p>No. Paste the prompt into your AI tool. It downloads and tests the kit, then opens the dashboard. The dashboard buttons and text are in Portuguese.</p></details>
+<details><summary>Does it cost anything?</summary><p>The kit is free and open. Claude Code or Codex can install it for you. These AI tools come from other companies and may require a paid subscription.</p></details>
+<details><summary>Will video from my store go online?</summary><p>The kit currently runs a simulation without video. The dashboard only opens on your computer, and the alert log stays there.</p></details>
+<details><summary>How does it know who works at the store?</summary><p>It uses where people walk. Anyone who walks through the staff area gets no score, even a customer.</p></details>
+<details><summary>What if someone hides something and then pays for it?</summary><p>Stopping at the checkout for 3 seconds resets the score to zero. The cashier can check whether the person paid for everything. The program has no way to verify that.</p></details>
+<details><summary>When will the version with a camera come out?</summary><p>There’s no release date yet. First, we need to choose an AI model and test it with footage we can use. We’ll update this page when the version comes out.</p></details>
+</div>
+</div></div></section>
+
+<section class="fecho"><div class="wrap">
+<h2>How often have you found missing stock only when you counted it?</h2>
+<p>Vigia de Loja is free at inema.club, right on the web. Start with the simulated store.</p>
+<div class="cta"><a class="btn" href="#comecar">Copy the prompt and get started</a></div>
+<p class="tresv"><a href="#resumo">See how it works</a><span>·</span><a href="https://github.com/inematds/vigia-de-loja/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">Build from scratch (playbook)</a><span>·</span><a href="https://github.com/inematds/vigia-de-loja" target="_blank" rel="noopener">The kit on GitHub</a></p>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Footer">
+    <span>Vigia de Loja · an INEMA kit</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/vigia-de-loja" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Light theme</button>
+</div></footer>
+<script>
+var T={"temaClaro": "Light theme", "temaEscuro": "Dark theme", "copiado": "Copied", "avisoCopiado": "Prompt copied.", "selecione": "Select the text and copy", "pausar": "Pause", "repetir": "Replay"};
+(function(){
+  var K='vigia-de-loja-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? T.temaEscuro : T.temaClaro; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent=T.copiado; av.textContent=T.avisoCopiado; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent=T.selecione; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);
+    }else{ falhou(); }
+  });
+})();
+
+/* Um loop rAF só, parado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, FIM=3500;
+  var cenas=[].slice.call(document.querySelectorAll('[data-cena]')).map(function(el){
+    var n=+el.getAttribute('data-cena'),passo=+(el.getAttribute('data-ms')||700),btn=el.querySelector('[data-btn]');
+    var s={el:el,passo:passo,total:n*passo+FIM,t:0,vis:false,play:!reduz,btn:btn,its:[].slice.call(el.querySelectorAll('[data-at]'))};
+    btn.onclick=function(){if(s.t>=s.total-1){s.t=0;s.play=true}else s.play=!s.play;btn.textContent=s.play?T.pausar:T.repetir;kick()};
+    if(reduz){s.t=s.total-1;btn.textContent=T.repetir}
+    desenha(s);return s});
+  function desenha(s){var k=Math.floor(s.t/s.passo);s.its.forEach(function(e){var a=+e.getAttribute('data-at');e.classList.toggle('on',k>=a);e.classList.toggle('cur',k===a)})}
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){cenas.forEach(function(s){if(s.el===e.target)s.vis=e.isIntersecting})});kick()},{threshold:.2}):null;
+  cenas.forEach(function(s){if(io)io.observe(s.el);else s.vis=true});
+  var rodando=false,ult=0;
+  function kick(){if(!rodando&&cenas.some(function(s){return s.vis&&s.play})){rodando=true;ult=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(64,now-ult),algum=false;ult=now;cenas.forEach(function(s){if(!s.vis||!s.play)return;algum=true;s.t+=dt;if(s.t>=s.total){if(reduz){s.t=s.total-1;s.play=false;s.btn.textContent=T.repetir}else s.t=0}desenha(s)});if(algum)requestAnimationFrame(loop);else rodando=false}
+  kick();
+})();
+</script>
+</body>
+</html>

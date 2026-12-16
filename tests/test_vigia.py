@@ -156,6 +156,9 @@ class Zonas(unittest.TestCase):
             z["pontos"] = [[960 - x, y] for x, y in z["pontos"]]
         self.assertTrue(sim.planta_serve(LOJA))
         self.assertFalse(sim.planta_serve(montar(base)))
+        tudo_equipe = tuple(replace(z, pontos=((0, 0), (960, 0), (960, 600), (0, 600))) if z.tipo == "equipe" else z
+                            for z in LOJA.zonas)
+        self.assertFalse(sim.planta_serve(replace(LOJA, zonas=tudo_equipe)))
 
     def test_loja_errada_explica(self):
         base = json.loads((RAIZ / "loja.json").read_text(encoding="utf-8"))

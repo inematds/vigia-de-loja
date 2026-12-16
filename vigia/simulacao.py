@@ -4,9 +4,11 @@ Este arquivo entrega só o que uma câmera entregaria: por quadro, o número, a 
 Ele NÃO conta às regras o que o boneco fez. As regras descobrem sozinhas, com tremor e pontos faltando.
 """
 import random
+from dataclasses import replace
 from math import dist
 
-from .regras import dentro
+from .loja import Regras
+from .regras import ALERTA, Motor
 from .tipos import Pessoa, Quadro
 
 FPS = 10
@@ -81,12 +83,6 @@ CASOS = {
 ERRO_CONHECIDO = {"celular_no_bolso"}     # alerta falso que as regras dão mesmo; está aqui para ninguém esquecer
 
 
-def planta_serve(loja):
-    """Os bonecos andam por pontos fixos. Com outras zonas eles erram o lugar, e o resultado não vale nada."""
-    paradas = (("saida", SAIDA), ("caixa", CAIXA), ("equipe", EQUIPE), ("prateleira", (FUNDO[0] + 14, FUNDO[1] - 97)))
-    return all(any(z.tipo == tipo and dentro(p, z.pontos) for z in loja.zonas) for tipo, p in paradas)
-
-
 class DetectorSimulado:
     simulacao = True
 
@@ -108,3 +104,17 @@ class DetectorSimulado:
                 xs, ys = [v[0] for v in pts.values()], [v[1] for v in pts.values()]
                 pessoas.append(Pessoa(n, (min(xs), min(ys) - 24, max(xs), max(ys) + 4), pts))
             yield Quadro(round(i / FPS, 2), tuple(pessoas))
+
+
+def planta_serve(loja):
+    """Os bonecos andam por caminhos fixos. Com outras zonas eles erram o lugar, e o resultado não vale nada.
+
+    Roda os casos sem tremor e com os ajustes de fábrica: se algum sai diferente do esperado, a planta é outra.
+    """
+    for caso, (_, esperado, _) in CASOS.items():
+        motor, alerta = Motor(replace(loja, regras=Regras())), False
+        for q in DetectorSimulado(caso, tremor=0, falhas=0).quadros():
+            alerta |= any(e.tipo == ALERTA for e in motor.processar(q))
+        if alerta != (esperado == "ALERTA"):
+            return False
+    return True
