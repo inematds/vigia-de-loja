@@ -60,6 +60,25 @@ Leia o repositório https://github.com/inematds/vigia-de-loja (comece pelo READM
 
 Medido em 16/12/2026 com `python3 -m vigia medir`: 8 casos, 200 vezes cada. "Esperado" inclui o alerta falso conhecido.
 
+## O que vem no kit
+
+Este kit serve para você ver, numa loja simulada, como um programa liga os gestos de pegar, esconder e sair sem passar no caixa e chama uma pessoa para conferir. Para isso, você recebe:
+
+**As peças principais**
+
+- **[Regras dos gestos](vigia/regras.py)**: ligam mão na prateleira, mão junto ao corpo e saída sem passar no caixa; os três, com nota alta, abrem o alerta.
+- **[Painel da loja](vigia/painel.html)**: mostra no navegador a planta, os bonecos, a sequência de gestos, a nota de atenção e a fila para conferir.
+- **[Loja simulada com 8 cenas](vigia/simulacao.py)**: mostra bonecos que pagam, devolvem ou escondem, e inclui um alerta falso já conhecido.
+- **[Registro dos avisos](vigia/registro.py)**: guarda hora, gestos, nota e a sua resposta, sem imagem nem nome, e apaga cada aviso depois do prazo.
+- **[Ficha da loja](loja.json)**: define as zonas da planta (prateleiras, caixa, saída e equipe), os ajustes das regras e os dias de guarda.
+
+**O que vem junto**
+
+- **[Playbook com pedidos prontos](PLAYBOOK.md)**: ensina a montar o projeto do zero, em 7 passos, com textos para colar na IA e uma conferência em cada passo.
+- **[Medidor das regras](vigia/__main__.py)**: piora de propósito a leitura dos bonecos e conta quantas cenas ainda dão o resultado esperado.
+- **[31 testes automáticos](tests/test_vigia.py)**: conferem as 8 cenas, a nota, o prazo de guarda, o registro sem imagem e o painel fechado a outros sites.
+- **[Ligação com a câmera (não testada)](vigia/detector.py)**: traz o código que leria uma câmera ou vídeo; falta testar com imagem real e exige programas à parte.
+
 ---
 
 ## Instalação técnica

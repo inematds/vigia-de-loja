@@ -48,6 +48,25 @@ Read the repository at https://github.com/inematds/vigia-de-loja (start with the
 
 Measured on December 16, 2026, with `python3 -m vigia medir` across 8 scenarios with 200 runs each. “Expected” includes the known false alert.
 
+## What’s in the kit
+
+This kit helps you see, in a simulated store, how a program connects the gestures of taking an item, hiding it, and leaving without going through checkout, then calls a person to review. Here’s what you get:
+
+**The main parts**
+
+- **[Gesture rules](vigia/regras.py)**: connect a hand at the shelf, a hand close to the body, and leaving without going through checkout; all three, with a high score, trigger the alert.
+- **[Store dashboard](vigia/painel.html)**: shows the store layout, the figures, the sequence of gestures, the alert score, and the queue for review in your browser.
+- **[Simulated store with 8 scenes](vigia/simulacao.py)**: shows figures that pay, put the item back, or hide it, and includes a known false alert.
+- **[Alert log](vigia/registro.py)**: keeps the time, gestures, score, and your response, with no image or name, and deletes each alert after the retention period.
+- **[Store file](loja.json)**: defines the store layout zones (shelves, checkout, exit, and staff area), the rule settings, and how many days records are kept.
+
+**What's included**
+
+- **[Playbook with ready-made prompts (in Portuguese)](PLAYBOOK.md)**: teaches you to build the project from scratch, in 7 steps, with text to paste into the AI and a check at each step.
+- **[Rules meter](vigia/__main__.py)**: deliberately degrades the tracking of the figures and counts how many scenes still give the expected result.
+- **[31 automated tests](tests/test_vigia.py)**: check the 8 scenes, the score, the retention period, the image-free log, and that the dashboard is closed to other sites.
+- **[Camera connection (untested)](vigia/detector.py)**: includes the code that would read a camera or video; it still needs to be tested with real footage and requires separate programs.
+
 ---
 
 ## Technical installation

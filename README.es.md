@@ -69,6 +69,25 @@ Lee el repositorio https://github.com/inematds/vigia-de-loja (empieza por el REA
 Medición del 16/12/2026 con `python3 -m vigia medir`, con 8 casos repetidos 200 veces cada uno. El resultado esperado
 incluye la alerta falsa conocida.
 
+## Qué incluye el kit
+
+Este kit te ayuda a ver, en una tienda simulada, cómo un programa relaciona los gestos de tomar, esconder y salir sin pasar por caja y llama a una persona para que revise. Para eso, recibes lo siguiente:
+
+**Las piezas principales**
+
+- **[Reglas de los gestos](vigia/regras.py)**: relacionan la mano en el estante, la mano junto al cuerpo y la salida sin pasar por caja; los tres, con un puntaje alto, abren la alerta.
+- **[Panel de la tienda](vigia/painel.html)**: muestra en el navegador el plano, los muñecos, la secuencia de gestos, el puntaje de atención y la cola de casos pendientes de revisar.
+- **[Tienda simulada con 8 escenas](vigia/simulacao.py)**: muestra muñecos que pagan, devuelven o esconden, e incluye una falsa alerta ya conocida.
+- **[Registro de los avisos](vigia/registro.py)**: guarda la hora, los gestos, el puntaje y tu respuesta, sin imagen ni nombre, y borra cada aviso cuando vence el plazo.
+- **[Archivo de la tienda](loja.json)**: define las zonas del plano (estantes, caja, salida y personal), los ajustes de las reglas y los días que se guardan los registros.
+
+**Qué más incluye**
+
+- **[Playbook con pedidos listos (en portugués)](PLAYBOOK.md)**: enseña a armar el proyecto desde cero, en 7 pasos, con textos para pegar en la IA y una verificación en cada paso.
+- **[Medidor de las reglas](vigia/__main__.py)**: empeora a propósito la lectura de los muñecos y cuenta cuántas escenas siguen dando el resultado esperado.
+- **[31 pruebas automáticas](tests/test_vigia.py)**: verifican las 8 escenas, el puntaje, el plazo de los registros, el registro sin imagen y el panel cerrado a otros sitios.
+- **[Conexión con la cámara (sin probar)](vigia/detector.py)**: trae el código que leería una cámara o un video; falta probarlo con imágenes reales y requiere programas aparte.
+
 ---
 
 ## Instalación técnica
