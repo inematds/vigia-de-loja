@@ -69,6 +69,13 @@ Lee el repositorio https://github.com/inematds/vigia-de-loja (empieza por el REA
 Medición del 16/12/2026 con `python3 -m vigia medir`, con 8 casos repetidos 200 veces cada uno. El resultado esperado
 incluye la alerta falsa conocida.
 
+## Cuánto cuesta
+
+La guía y el kit son gratuitos, y la tienda simulada se ejecuta en tu computadora sin cobro por uso. Para que la IA lo instale por ti, necesitas Claude Code o Codex, que pueden requerir una suscripción de pago: consulta el precio en el sitio oficial. Quien usa la terminal solo necesita Python.
+
+- **🧠 IA:** Claude Code o Codex lee el kit, lo instala con tu permiso y explica las escenas. Esto consume el límite de tu plan.
+- **⚙️ Programa, sin IA:** La tienda simulada, las reglas, el panel, los avisos y las pruebas se ejecutan en tu computadora, solo con Python. No consumen IA.
+
 ## Qué incluye el kit
 
 Este kit te ayuda a ver, en una tienda simulada, cómo un programa relaciona los gestos de tomar, esconder y salir sin pasar por caja y llama a una persona para que revise. Para eso, recibes lo siguiente:

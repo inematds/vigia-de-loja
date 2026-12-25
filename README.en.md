@@ -48,6 +48,13 @@ Read the repository at https://github.com/inematds/vigia-de-loja (start with the
 
 Measured on December 16, 2026, with `python3 -m vigia medir` across 8 scenarios with 200 runs each. “Expected” includes the known false alert.
 
+## How much it costs
+
+The guide and the kit are free, and the simulated store runs on your computer with no usage fees. For the AI to install it for you, you need Claude Code or Codex, which may require a paid subscription: check the price on the official website. If you use the terminal, all you need is Python.
+
+- **🧠 AI:** Claude Code or Codex reads the kit, installs it with your permission, and explains the scenes. This uses up your plan's limit.
+- **⚙️ Software, no AI:** The simulated store, the rules, the dashboard, the alerts, and the tests run on your computer, with Python only. They don't use any AI.
+
 ## What’s in the kit
 
 This kit helps you see, in a simulated store, how a program connects the gestures of taking an item, hiding it, and leaving without going through checkout, then calls a person to review. Here’s what you get:
